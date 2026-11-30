@@ -9,6 +9,7 @@ busy_timeout，短暂锁冲突有限重试——不再 timeout=0 一刀切。
 import json
 import sqlite3
 import stat
+import threading
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -23,6 +24,10 @@ from .storage_preferences import StoragePreferences
 _BUSY_TIMEOUT_MS = 5000
 _LOCK_RETRIES = 3
 _LOCK_RETRY_SLEEP = 0.05
+# SQLite removes WAL sidecars when its last connection closes. Keep path
+# validation, connection use and close in one process-local critical section,
+# including separate CredentialVault instances. Retain all path safety checks.
+_DATABASE_LIFETIME_LOCK = threading.RLock()
 
 
 @dataclass(frozen=True)
@@ -63,7 +68,7 @@ class CredentialVault:
 
     @contextmanager
     def _database(self, *, write: bool = False):
-        with self.preferences.use(self.owner) as layout:
+        with _DATABASE_LIFETIME_LOCK, self.preferences.use(self.owner) as layout:
             directory = layout.credentials
             directory.mkdir(parents=True, exist_ok=True)
             path = directory / f'{self.environment}.sqlite'

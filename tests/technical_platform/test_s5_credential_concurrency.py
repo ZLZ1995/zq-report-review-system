@@ -12,6 +12,49 @@ from test_browser_credential_vault import save, vaults
 ROUNDS = 40
 
 
+def test_same_process_database_lifetimes_do_not_overlap(tmp_path):
+    """A second connection must not inspect sidecars while the first closes."""
+    vault, _other, _prod = vaults(tmp_path)
+    save(vault)
+    entered = threading.Event()
+    release = threading.Event()
+    attempted = threading.Event()
+    finished = threading.Event()
+    errors = []
+
+    def holder():
+        try:
+            with vault._database():
+                entered.set()
+                assert release.wait(5)
+        except Exception as exc:  # noqa: BLE001 - propagate worker failures to test
+            errors.append(exc)
+
+    def reader():
+        try:
+            attempted.set()
+            vault.entries()
+            finished.set()
+        except Exception as exc:  # noqa: BLE001 - propagate worker failures to test
+            errors.append(exc)
+
+    first = threading.Thread(target=holder)
+    second = threading.Thread(target=reader)
+    first.start()
+    try:
+        assert entered.wait(5)
+        second.start()
+        assert attempted.wait(5)
+        assert not finished.wait(0.2)
+    finally:
+        release.set()
+        first.join(5)
+        if second.ident is not None:
+            second.join(5)
+    assert not errors
+    assert finished.is_set()
+
+
 def _run_concurrent(reader, writer):
     errors = []
 
