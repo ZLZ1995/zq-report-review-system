@@ -48,6 +48,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from asset_based_agent.report_review_app.service_endpoints import REPORT_REVIEW_API_URL
+
 from .agent_controller import ClarificationContextLimit
 from .artifact_panel import (
     artifact_row_text,
@@ -67,7 +69,7 @@ from .task_manager import TaskBinding, TaskManager
 from .task_spec import build_task_spec
 from .ui_theme import MAX_CONTENT_WIDTH, qss_overrides
 
-SERVER_URL = "https://zq-report-review.zeabur.app/api/v1"
+SERVER_URL = REPORT_REVIEW_API_URL
 
 
 def installation_root() -> Path:
