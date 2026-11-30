@@ -6,6 +6,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from .service_endpoints import migrate_report_review_url
+
 
 @dataclass(frozen=True)
 class RuntimePaths:
@@ -45,7 +47,9 @@ def load_remote_client_settings() -> RemoteClientSettings:
         "true",
         "yes",
     }
-    server_url = os.environ.get("ZQ_REPORT_REVIEW_SERVER_URL", "").strip().rstrip("/")
+    server_url = migrate_report_review_url(
+        os.environ.get("ZQ_REPORT_REVIEW_SERVER_URL", "").strip().rstrip("/")
+    )
     if enabled and not server_url:
         raise ValueError("ZQ_REPORT_REVIEW_SERVER_URL is required in remote mode")
     if server_url and not server_url.startswith("https://"):

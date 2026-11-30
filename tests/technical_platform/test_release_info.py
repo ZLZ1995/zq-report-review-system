@@ -14,7 +14,7 @@ def test_release_identity_tracks_current_schema_for_next_release():
     # The next release carries the current local schema.  The online
     # 0.2.10 release is schema 11, so this candidate must not claim 12.
     # S2-01 起 schema 升至 16（agent_operations 执行 lease 三列）。
-    assert CLIENT_VERSION == '0.2.11'
+    assert CLIENT_VERSION == '0.2.12'
     assert SCHEMA_VERSION == 16
 
 
@@ -175,10 +175,10 @@ def test_version_panel_offers_only_new_stable_signed_release():
 
     from asset_based_agent.technical_platform.app import PlatformWindow
 
-    manifest = {'payload': {'version': '0.2.12', 'sequence': 7}, 'signature': 'x'}
+    manifest = {'payload': {'version': '0.2.13', 'sequence': 8}, 'signature': 'x'}
     encoded = json.dumps(manifest, sort_keys=True, separators=(',', ':'),
                          ensure_ascii=True).encode('ascii')
-    record = {'status': 'stable', 'version': '0.2.12', 'sequence': 7,
+    record = {'status': 'stable', 'version': '0.2.13', 'sequence': 8,
               'manifest': manifest,
               'manifest_sha256': hashlib.sha256(encoded).hexdigest()}
     visibility = []
