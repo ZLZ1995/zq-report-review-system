@@ -71,7 +71,7 @@ def test_authentication_uses_embedded_url_without_prompt(monkeypatch, tmp_path):
     monkeypatch.setattr(login, "PlatformLogin", Dialog)
     monkeypatch.setattr(platform.QInputDialog, "getText", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("URL prompt")))
     assert platform.authenticate() is None
-    assert observed == ["https://zq-report-review.zeabur.app/api/v1", "closed"]
+    assert observed == ["https://review.zhongqinoa01.com/api/v1", "closed"]
 
 
 def test_offline_startup_needs_no_client_or_balance(monkeypatch, tmp_path):
